@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Modelo 3D Interactivo AR</title>
+    <script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
+    <script src="https://cdn.rawgit.com/jeromeetienne/AR.js/2.0.8/aframe/build/aframe-ar.js"></script>
+
+    <!-- Componente para manipulación con gestos -->
+    <script src="https://unpkg.com/aframe-gesture-detector@3.0.3/dist/aframe-gesture-detector.min.js"></script>
+    <script src="https://unpkg.com/aframe-extras@6.1.1/dist/aframe-extras.min.js"></script>
+
+    <script>
+      // Script para rotar y escalar el modelo con gestos
+      AFRAME.registerComponent('gesture-handler', {
+        schema: {
+          rotationFactor: { default: 5 },
+          minScale: { default: 0.3 },
+          maxScale: { default: 10 },
+        },
+        init: function () {
+          this.handleRotation = this.handleRotation.bind(this);
+          this.handleScale = this.handleScale.bind(this);
+          this.el.sceneEl.addEventListener('onefingermove', this.handleRotation);
+          this.el.sceneEl.addEventListener('twofingermove', this.handleScale);
+          this.scale = this.el.object3D.scale.clone();
+        },
+        handleRotation: function (event) {
+          const rotation = this.el.getAttribute('rotation');
+          rotation.y += event.detail.positionChange.x * this.data.rotationFactor;
+          this.el.setAttribute('rotation', rotation);
+        },
+        handleScale: function (event) {
+          const currentScale = this.el.object3D.scale;
+          const scaleFactor = event.detail.spreadChange / event.detail.startSpread;
+          let newScale = currentScale.x * scaleFactor;
+          newScale = Math.min(Math.max(newScale, this.data.minScale), this.data.maxScale);
+          this.el.object3D.scale.set(newScale, newScale, newScale);
+        }
+      });
+    </script>
+  </head>
+
+  <body style="margin: 0; overflow: hidden;">
+    <a-scene
+      embedded
+      arjs="sourceType: webcam; debugUIEnabled: false;"
+      gesture-detector
+    >
+      <!-- Marcador Hiro -->
+      <a-marker preset="hiro">
+        <!-- Modelo 3D con control táctil -->
+        <a-entity
+          gltf-model="diablo.glb"
+          scale="2.2 2.2 2.2"
+          position="0 0.3 0"
+          rotation="0 180 0"
+          gesture-handler
+        ></a-entity>
+      </a-marker>
+
+      <!-- Cámara -->
+      <a-entity camera></a-entity>
+    </a-scene>
+  </body>
+</html>
